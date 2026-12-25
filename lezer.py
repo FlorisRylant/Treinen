@@ -1,7 +1,10 @@
 import requests
 import json
 
-antwoord = requests.get("https://api-management-opendata-production.azure-api.net/api/gtfs/feed/nmbssncb/rt/trip-update/")
+url_tripupdates = "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/nmbssncb/rt/trip-update/"
+url_test = "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/nmbssncb/static/"
+
+antwoord = requests.get(url_test)
 print(f"Antwoordstatus: {antwoord.status_code}")
 data = antwoord.content
 
@@ -13,5 +16,6 @@ def printDict(d, indent=0):
         else:
             print(" "*indent + "    " + str(d[k]))
 
-gegevens = json.loads(data)
-print(json.dumps(gegevens, indent="  "))
+print(data)
+#gegevens = json.loads(data)
+#print(json.dumps(gegevens, indent="  "))
