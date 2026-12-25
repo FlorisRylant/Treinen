@@ -18,10 +18,16 @@ def printDict(d, indent=0):
         else:
             print(" "*indent + "    " + str(d[k]))
 
-xml_data = '<person><name>Tobias</name><age>25</age></person>'
-root = ET.fromstring(xml_data)
-print(root.items())
+def printXML(d, indent=0):
+    for child in d:
+        print("    "*indent, child.tag, child.attrib, child.text)
+        printXML(child, indent+1)
 
-#voor .json
-#gegevens = json.loads(data)
-#print(json.dumps(gegevens, indent="  "))
+
+xml_data = '<person><name>Tobias</name><age>25</age></person>'
+root = ET.fromstring(data)
+
+print(root.tag)
+print(root.attrib)
+
+printXML(root)
