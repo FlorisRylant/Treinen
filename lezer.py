@@ -2,9 +2,9 @@ import requests
 import json
 import xml.etree.ElementTree as ET
 
-url_tripupdates = "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/nmbssncb/rt/trip-update/"
-url_test = "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/nmbssncb/static/"
-url_timetable = "https://api-management-opendata-production.azure-api.net/api/siri/feed/nmbssncb/estimated-timetable/"
+url_tripupdates = "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/nmbssncb/rt/trip-update/" # json
+url_test = "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/nmbssncb/static/" # wat de hellie is dit datatype
+url_timetable = "https://api-management-opendata-production.azure-api.net/api/siri/feed/nmbssncb/estimated-timetable/" # xml
 
 namespaces = {
     'siri': 'http://www.siri.org.uk/siri'
@@ -22,15 +22,9 @@ def printDict(d, indent=0):
         else:
             print(" "*indent + "    " + str(d[k]))
 
-def printXML(d, indent=0):
-    if indent > 2: return None
-    for child in d:
-        print("    "*indent, child.tag, child.attrib, child.text)
-        printXML(child, indent+1)
 
-
+# xml-verwerking voor de tijden
 xml_data = '<person><name>Tobias</name><age>25</age></person>'
 root = ET.fromstring(data)
 
 print(root.findall(".//siri:StopPointName", namespaces))
-#printXML(root)
