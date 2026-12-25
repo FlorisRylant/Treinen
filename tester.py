@@ -1,7 +1,7 @@
 import urllib.request, json
 
 try:
-    url = "https://api-management-opendata-production.azure-api.net/api/netex/feed/nmbssncb/static/"
+    url = "https://api-management-opendata-production.azure-api.net/api/siri/feed/nmbssncb/estimated-timetable/"
 
     hdr ={
     # Request headers
@@ -11,7 +11,7 @@ try:
 
     req = urllib.request.Request(url, headers=hdr)
 
-    req.get_method = lambda: 'HEAD'
+    req.get_method = lambda: 'GET'
     response = urllib.request.urlopen(req)
     print(response.getcode())
     print(response.read())
