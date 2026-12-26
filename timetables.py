@@ -1,18 +1,16 @@
 # doel: treinritten van de NMBS afleiden via de API
 import requests
 import xml.etree.ElementTree as ET
+from mainFunctions import *
 
 url_timetable = "https://api-management-opendata-production.azure-api.net/api/siri/feed/nmbssncb/estimated-timetable/" # xml
 namespaces = {'siri': 'http://www.siri.org.uk/siri'}
 
 # data ophalen
-antwoord = requests.get(url_timetable)
-print(f"Antwoordstatus: {antwoord.status_code}")
-data = antwoord.content
+data = getUrl(url_timetable)
 
 # xml-verwerking voor de ritten
-xml_data = '<person><name>Tobias</name><age>25</age></person>'
-root = ET.fromstring(data)
+root = getXML(data)
 ritten = root.findall(".//siri:EstimatedVehicleJourney", namespaces)
 print(f"{len(ritten)} ritten gevonden")
 
@@ -39,3 +37,4 @@ for rit in ritten:
         gepasseerd[gegevens[1]] = gepasseerd.get(gegevens[1], 0) + 1
 
 print("\n"*5)
+printDict(routes)
