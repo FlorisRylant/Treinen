@@ -15,38 +15,61 @@ namespaces = {'siri': 'http://www.siri.org.uk/siri'}
 #   Essen-Grens komt overeen met Roosendaal
 
 # om een samenvatting te krijgen
-def lineOverview(line, nmsp:dict=namespaces) -> tuple:
-    stations = line.findall(".//siri:EstimatedCall", nmsp)
+def lineOverview(line, nsp:dict=namespaces) -> tuple:
+    stations = line.findall(".//siri:EstimatedCall", nsp)
     if len(stations) < 1: # voor als er geen stations gevonden worden (gebeurt soms)
         raise IndexError(f"Geen stations: {stations}")
     else:
-        startStation = stations[0].find(f"siri:StopPointName", nmsp).text
-        eindStation = stations[-1].find(f"siri:StopPointName", nmsp).text
-        id = int(line.find("siri:LineRef", nmsp).text[24:-1])
+        startStation:str = stations[0].find(f"siri:StopPointName", nsp).text
+        eindStation:str = stations[-1].find(f"siri:StopPointName", nsp).text
+        id:int = int(line.find("siri:LineRef", nsp).text[24:-1])
         return (startStation, eindStation, id)
+
+class Station:
+    def __init__(self, stationXML, nsp:dict=namespaces):
+        self.__name:str = stationXML.find("siri:StopPointName", nsp).text
+        self.__code:str = stationXML.find("siri:StopPointRef", nsp).text
+        self.__id:str = self.__code.split("nmbssncb_")[-1]
+
+    def __str__(self): return f"{self.__name:20}: {self.__id}"
+    def __repr__(self): return f"Station: {self.__name}, {self.__code}"
+
+    def __eq__(self, other):
+        if isinstance(other, Station): return repr(self) == repr(other)
+        if isinstance(other, str): return other in [self.__name, self.__code, self.__id]
+        raise TypeError(f"Can't compare {type(other)} to <Station> type")
+
+
+class Route:
+    def __init__(self, routeXML, nsp:dict=namespaces):
+        data = routeXML.findall(".//siri:EstimatedCall", nsp)
+        self.__stations = []
+        self.__synopsis = ("", "", 0)
+        try:
+            self.__synopsis = lineOverview(routeXML, nsp)
+        except IndexError as e:
+            print(e)
+            print("--"*50)
+        for d in data:
+            self.__stations.append(Station(d, nsp))
+
+    def __str__(self):
+        out = f"Route {self.__synopsis[0]:25} -> {self.__synopsis[1]}\nID: {self.__synopsis[2]}\n    "
+        for s in self.__stations:
+            out += str(s) + "\n    "
+        return out[:-3]
+
+    def __repr__(self): return f"Route: {self.__synopsis}"
+
+    def __eq__(self, other):
+        if isinstance(other, Route): return str(self) == str(other)
+        if isinstance(other, int): return self.__synopsis[2] == other # zelfde id
+        raise TypeError(f"Can't compare {type(other)} to <Route> type")
+
 
 # data ophalen
 data = getUrl(url_timetable)
 ritten = getXML(data).findall(".//siri:EstimatedVehicleJourney", namespaces)
 print(f"{len(ritten)} ritten gevonden")
 
-gepasseerd = dict() # om te onthouden hoe vaak er een trein langs is gereden
-routes = dict() # dictionary met dicts met elk eindstation -> ID's, ritten komen vanzelf in twee richtingen voor, enkel id-deel van de lineref opslaan
-
-for rit in ritten:
-    #print("-"*100)
-    stations = rit.findall(".//siri:EstimatedCall", namespaces)
-    synopsis = lineOverview(rit)
-    
-    if isinstance(routes.get(synopsis[0], 0), int): routes[synopsis[0]]=dict()
-    routes[synopsis[0]][synopsis[1]] = synopsis[2]
-
-    for station in stations:
-        gegevens = ["", "", ""]
-        for i, thing in enumerate(["Order", "StopPointName", "StopPointRef"]):
-            gegevens[i] = station.find(f"siri:{thing}", namespaces).text
-        #print(f"{gegevens[0]:2}: {gegevens[1]:20} (id: {gegevens[2]})")
-        gepasseerd[gegevens[1]] = gepasseerd.get(gegevens[1], 0) + 1
-
-print("\n"*5)
-printDict(routes)
+for rit in ritten: print(repr(Route(rit)))
