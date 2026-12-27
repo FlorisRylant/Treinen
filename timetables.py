@@ -25,6 +25,8 @@ def lineOverview(line, nsp:dict=namespaces) -> tuple:
         id:int = int(line.find("siri:LineRef", nsp).text[24:-1])
         return (startStation, eindStation, id)
 
+#------------------------------------------------------------------------------------------------------------------------------------
+
 # data van één station
 class Station:
     def __init__(self, stationXML, nsp:dict=namespaces):
@@ -43,7 +45,7 @@ class Station:
     def getName(self): return self.__name
     def getID(self): return self.__id
 
-
+#------------------------------------------------------------------------------------------------------------------------------------
 
 # class om handig alles te zoeken over stationslijsten (pivot table van het programma eigenlijk)
 class StationDict:
@@ -73,6 +75,7 @@ class StationDict:
         return self.__stations[i]
 
     def add(self, value:Station):
+        if ("Jette" in value.getName()): print(repr(value))
         if value in self: return None # sketchy: als het station al in de lijst zit gebeurt er niets? Gebaseerd op __eq__-functie?
         self.__names[value.getName()] = len(self.__stations)
         self.__ids[value.getID()] = len(self.__stations)
@@ -85,12 +88,17 @@ class StationDict:
         else: self.add(value)
         return None
 
-    
+    def sorted(self):
+        for k in sorted(self.__ids): print(self[k])
+
+#------------------------------------------------------------------------------------------------------------------------------------
 
 class Route:
     def __init__(self, routeXML, stations=0, nsp:dict=namespaces):
         data = routeXML.findall(".//siri:EstimatedCall", nsp)
         self.__stations = []
+        if isinstance(stations, StationDict): self.__map = stations # kan allemaal naar dezelfde instance wijzen
+        else: self.__map = StationDict()
         self.__synopsis = ("", "", 0)
         try:
             self.__synopsis = lineOverview(routeXML, nsp)
@@ -99,9 +107,8 @@ class Route:
             print("--"*50)
         for d in data:
             self.__stations.append(Station(d, nsp))
-        if isinstance(stations, StationDict): self.__map = stations # kan allemaal naar dezelfde instance wijzen
-        else: self.__map = StationDict()
-        print(id(self.__map))
+            self.__map.add(Station(d, nsp))
+
 
     def __str__(self):
         out = f"Route {self.__synopsis[0]:25} -> {self.__synopsis[1]}\nID: {self.__synopsis[2]}\n    "
@@ -116,13 +123,14 @@ class Route:
         if isinstance(other, int): return self.__synopsis[2] == other # zelfde id
         raise TypeError(f"Can't compare {type(other)} to <Route> type")
 
-    
+#------------------------------------------------------------------------------------------------------------------------------------
 
 def getRoutes(url:str=url_timetable, nsp:str=namespaces):
     data = getUrl(url)
     ritten = getXML(data).findall(".//siri:EstimatedVehicleJourney", nsp)
     print(f"{len(ritten)} ritten gevonden")
     stations = StationDict()
-    for rit in ritten: print(repr(Route(rit, nsp)))
+    for rit in ritten: Route(rit, stations, nsp) #  print(repr(Route(rit, stations, nsp)))
+#    print(stations.sorted())
 
 getRoutes()
