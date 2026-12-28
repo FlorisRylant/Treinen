@@ -75,7 +75,6 @@ class StationDict:
         return self.__stations[i]
 
     def add(self, value:Station):
-        if ("Jette" in value.getName()): print(repr(value))
         if value in self: return None # sketchy: als het station al in de lijst zit gebeurt er niets? Gebaseerd op __eq__-functie?
         self.__names[value.getName()] = len(self.__stations)
         self.__ids[value.getID()] = len(self.__stations)
@@ -130,7 +129,7 @@ def getRoutes(url:str=url_timetable, nsp:str=namespaces):
     ritten = getXML(data).findall(".//siri:EstimatedVehicleJourney", nsp)
     print(f"{len(ritten)} ritten gevonden")
     stations = StationDict()
-    for rit in ritten: Route(rit, stations, nsp) #  print(repr(Route(rit, stations, nsp)))
-#    print(stations.sorted())
+    for rit in ritten: print(repr(Route(rit, stations, nsp)))
+    print(stations.sorted())
 
 getRoutes()
