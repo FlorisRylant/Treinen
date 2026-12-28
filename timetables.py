@@ -32,9 +32,9 @@ class Station:
     def __init__(self, stationXML, nsp:dict=namespaces):
         self.__name:str = stationXML.find("siri:StopPointName", nsp).text
         self.__code:str = stationXML.find("siri:StopPointRef", nsp).text
-        self.__id:str = self.__code.split("nmbssncb_")[-1]
+        self.__id:str = self.__code.split("nmbssncb_")[-1] # van de vorm '{station}_{perron}:', geen perron bij grensovergangen enzo
 
-    def __str__(self): return f"{self.__name:20}: {self.__id}"
+    def __str__(self): return f"{self.__name:26}: station {self.getStationID()}{', perron' if self.getPlatformID()!='' else ''} {self.getPlatformID()}"
     def __repr__(self): return f"Station: {self.__name}, {self.__code}"
 
     def __eq__(self, other):
@@ -44,6 +44,14 @@ class Station:
 
     def getName(self): return self.__name
     def getID(self): return self.__id
+
+    def getStationID(self):
+        if "_" in self.__id: return int(self.__id[:-1].split("_")[0])
+        return int(self.__id[:-1]) # als er geen perron is
+    
+    def getPlatformID(self):
+        if "_" in self.__id: return self.__id[:-1].split("_")[-1]
+        return "" # als er geen perron is
 
 #------------------------------------------------------------------------------------------------------------------------------------
 
@@ -90,6 +98,9 @@ class StationDict:
     def sorted(self):
         for k in sorted(self.__ids): print(self[k])
 
+    def sortByName(self):
+        for k in sorted(self.__names): print(self[k])
+
 #------------------------------------------------------------------------------------------------------------------------------------
 
 class Route:
@@ -127,9 +138,15 @@ class Route:
 def getRoutes(url:str=url_timetable, nsp:str=namespaces):
     data = getUrl(url)
     ritten = getXML(data).findall(".//siri:EstimatedVehicleJourney", nsp)
-    print(f"{len(ritten)} ritten gevonden")
     stations = StationDict()
-    for rit in ritten: print(repr(Route(rit, stations, nsp)))
-    print(stations.sorted())
+    routes = []
+    for rit in ritten: routes.append(Route(rit, stations, nsp))
+    print(stations.sortByName())
+    return routes
 
-getRoutes()
+def printRoutes(ritten:list[Route]):
+    for rit in ritten: print(repr(rit))
+    print(len(ritten), "routes found")
+
+r = getRoutes()
+printRoutes(r)
