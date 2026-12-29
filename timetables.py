@@ -16,7 +16,8 @@ namespaces = {'siri': 'http://www.siri.org.uk/siri'}
 
 # om een samenvatting te krijgen
 def lineOverview(line, nsp:dict=namespaces) -> tuple:
-    stations = line.findall(".//siri:EstimatedCall", nsp)
+    stations = line.findall(".//siri:RecordedCall", nsp)
+    stations.extend(line.findall(".//siri:EstimatedCall", nsp))
     if len(stations) < 1: # voor als er geen stations gevonden worden (gebeurt soms)
         raise IndexError(f"Geen stations: {stations}")
     else:
@@ -105,7 +106,8 @@ class StationDict:
 
 class Route:
     def __init__(self, routeXML, stations=0, nsp:dict=namespaces):
-        data = routeXML.findall(".//siri:EstimatedCall", nsp)
+        data:list = routeXML.findall(".//siri:RecordedCall", nsp)
+        data.extend(routeXML.findall(".//siri:EstimatedCall", nsp))
         self.__stations = []
         if isinstance(stations, StationDict): self.__map = stations # kan allemaal naar dezelfde instance wijzen
         else: self.__map = StationDict()
@@ -148,5 +150,8 @@ def printRoutes(ritten:list[Route]):
     for rit in ritten: print(repr(rit))
     print(len(ritten), "routes found")
 
-r = getRoutes()
-printRoutes(r)
+def main():
+    r = getRoutes()
+    printRoutes(r)
+
+if __name__=="__main__": main()
