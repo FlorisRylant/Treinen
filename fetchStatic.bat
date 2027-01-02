@@ -1,0 +1,6 @@
+set /P api_key="Enter your bmc API key: "
+echo "bmc-partner-key: %api_key%"
+echo "%cd%\Data"
+curl -L "https://api-management-opendata-production.azure-api.net/api/gtfs/feed/nmbssncb/static/" --output "DataNew.zip" -H "bmc-partner-key: %api_key%"
+mkdir "%cd%\Data"
+tar -xf "DataNew.zip" -C "%cd%\Data"
